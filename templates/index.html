@@ -1,0 +1,2975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Marie's Archive — Reliquary Board</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --bg-header: rgba(4, 5, 9, 0.9);
+      --bg-elevated: #0a0c12;
+      --surface: #0d1018;
+      --surface-hover: #141926;
+      --surface-inset: rgba(3, 4, 8, 0.72);
+      --border: #1e2436;
+      --border-strong: #343f5e;
+      --dot-color: rgba(148, 163, 198, 0.22);
+
+      --text: #eceef6;
+      --text-muted: #98a1b8;
+      --text-subtle: #626c84;
+
+      /* Skull Heart & bone-silver palette */
+      --accent: #747cf0;
+      --accent-glow: rgba(116, 124, 240, 0.34);
+      --accent-soft: rgba(116, 124, 240, 0.14);
+      --bone: #d8dceb;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.13);
+
+      --radius: 13px;
+      --radius-sm: 9px;
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.75);
+      --shadow-drag: 0 24px 54px rgba(0, 0, 0, 0.9);
+
+      /* Category accents */
+      --cat-music: #c084fc;
+      --cat-music-bg: rgba(192, 132, 252, 0.13);
+      --cat-music-border: rgba(192, 132, 252, 0.34);
+
+      --cat-todo: #34d399;
+      --cat-todo-bg: rgba(52, 211, 153, 0.13);
+      --cat-todo-border: rgba(52, 211, 153, 0.34);
+
+      --cat-shopping: #2dd4bf;
+      --cat-shopping-bg: rgba(45, 212, 191, 0.13);
+      --cat-shopping-border: rgba(45, 212, 191, 0.34);
+
+      --cat-general: #38bdf8;
+      --cat-general-bg: rgba(56, 189, 248, 0.13);
+      --cat-general-border: rgba(56, 189, 248, 0.34);
+
+      --cat-unclassified: #fbbf24;
+      --cat-unclassified-bg: rgba(251, 191, 36, 0.13);
+      --cat-unclassified-border: rgba(251, 191, 36, 0.34);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.view-board {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body.view-grid {
+      min-height: 100dvh;
+      overflow-y: auto;
+      background-image: radial-gradient(rgba(148, 163, 198, 0.14) 1px, transparent 1px);
+      background-size: 38px 38px;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* ==================== HEADER ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      flex-shrink: 0;
+      background: var(--bg-header);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 30% 25%, #232844, #090b12);
+      border: 1px solid rgba(180, 190, 230, 0.28);
+      display: grid;
+      place-items: center;
+      color: var(--bone);
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(116, 124, 240, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title-line {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #f3f4fa;
+    }
+
+    .brand-quote {
+      margin: 1px 0 0;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-style: italic;
+      cursor: pointer;
+      max-width: 500px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+
+    .brand-quote:hover {
+      color: var(--bone);
+    }
+
+    .count-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 540px;
+      justify-content: flex-end;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-subtle);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 32px 0 33px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 0.87rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-subtle);
+      font-style: italic;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      place-items: center;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .search-clear:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .search-clear.visible {
+      display: grid;
+    }
+
+    /* Segmented View Toggle */
+    .view-toggle {
+      display: inline-flex;
+      padding: 3px;
+      gap: 2px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .view-btn {
+      height: 28px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .view-btn:hover {
+      color: var(--text);
+    }
+
+    .view-btn.active {
+      background: var(--accent-soft);
+      color: #dbe0ff;
+      box-shadow: inset 0 0 0 1px rgba(116, 124, 240, 0.42);
+    }
+
+    .icon-btn {
+      height: 36px;
+      width: 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Filter tabs */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn.active {
+      background: rgba(116, 124, 240, 0.2);
+      border-color: rgba(140, 148, 255, 0.65);
+      color: #f4f6ff;
+      box-shadow: 0 0 14px rgba(116, 124, 240, 0.28);
+    }
+
+    .tab-btn[data-category="music"].active {
+      background: var(--cat-music-bg);
+      border-color: var(--cat-music);
+      color: #f3e8ff;
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.28);
+    }
+    .tab-btn[data-category="todo"].active {
+      background: var(--cat-todo-bg);
+      border-color: var(--cat-todo);
+      color: #d1fae5;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.26);
+    }
+    .tab-btn[data-category="shopping"].active {
+      background: var(--cat-shopping-bg);
+      border-color: var(--cat-shopping);
+      color: #ccfbf1;
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.26);
+    }
+    .tab-btn[data-category="general"].active {
+      background: var(--cat-general-bg);
+      border-color: var(--cat-general);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.26);
+    }
+    .tab-btn[data-category="unclassified"].active {
+      background: var(--cat-unclassified-bg);
+      border-color: var(--cat-unclassified);
+      color: #fef3c7;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.26);
+    }
+
+    .save-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .save-indicator.visible {
+      opacity: 1;
+    }
+
+    .save-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .status-banner {
+      display: none;
+      margin: 12px 16px 0;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      border: 1px solid rgba(220, 38, 38, 0.4);
+      color: #fca5a5;
+      font-size: 0.87rem;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    /* ==================== BOARD CANVAS VIEW ==================== */
+    .board-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background-color: #000000;
+      background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+      background-size: 38px 38px;
+      background-position: 0px 0px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .board-viewport::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.65) 100%);
+      z-index: 1;
+    }
+
+    .board-viewport.panning {
+      cursor: grabbing;
+    }
+
+    body.view-grid .board-viewport {
+      display: none;
+    }
+
+    .board-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      z-index: 2;
+    }
+
+    .connections-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .thread-group {
+      transition: opacity 0.22s ease;
+    }
+
+    .thread-group.dimmed {
+      opacity: 0.06;
+    }
+
+    .thread-group.hidden {
+      opacity: 0;
+    }
+
+    .board-cards {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+    }
+
+    /* Overlay plaque on board (loading / empty / no matches) */
+    .board-overlay-state {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      display: none;
+      max-width: min(90vw, 420px);
+      text-align: center;
+      padding: 28px 26px;
+      border-radius: var(--radius);
+      background: rgba(8, 10, 16, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      pointer-events: auto;
+    }
+
+    .board-overlay-state.visible {
+      display: block;
+    }
+
+    .board-overlay-state .empty-icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: var(--bone);
+    }
+
+    .board-overlay-state h2 {
+      margin: 0 0 6px;
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-size: 1.08rem;
+      color: var(--text);
+    }
+
+    .board-overlay-state p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Floating Board HUD Controls */
+    .board-hud {
+      position: absolute;
+      left: 50%;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 7px;
+      border-radius: 999px;
+      background: rgba(8, 10, 16, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.03);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .board-hud::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hud-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .hud-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .hud-btn.active {
+      background: var(--accent-soft);
+      color: #dbe0ff;
+    }
+
+    .hud-zoom-readout {
+      min-width: 48px;
+      font-variant-numeric: tabular-nums;
+      color: var(--bone);
+    }
+
+    .hud-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-strong);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .board-hint {
+      position: absolute;
+      right: 16px;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 20;
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      pointer-events: none;
+      letter-spacing: 0.02em;
+    }
+
+    /* ==================== GRID VIEW ==================== */
+    .grid-container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    body.view-board .grid-container {
+      display: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    /* ==================== CARDS (Shared) ==================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.22s ease, filter 0.22s ease;
+    }
+
+    .card[data-category="music"] { --node-accent: var(--cat-music); border-top-color: var(--cat-music-border); }
+    .card[data-category="todo"] { --node-accent: var(--cat-todo); border-top-color: var(--cat-todo-border); }
+    .card[data-category="shopping"] { --node-accent: var(--cat-shopping); border-top-color: var(--cat-shopping-border); }
+    .card[data-category="general"] { --node-accent: var(--cat-general); border-top-color: var(--cat-general-border); }
+    .card[data-category="unclassified"] { --node-accent: var(--cat-unclassified); border-top-color: var(--cat-unclassified-border); }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      border-top-color: var(--node-accent, var(--accent));
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    /* Board-specific positioning */
+    .board-cards .card {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 310px;
+      will-change: transform;
+      cursor: grab;
+    }
+
+    .board-cards .card.dragging {
+      cursor: grabbing;
+      border-color: var(--node-accent, var(--accent));
+      box-shadow: var(--shadow-drag), 0 0 26px color-mix(in srgb, var(--node-accent, var(--accent)) 28%, transparent);
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .board-cards .card.dimmed {
+      opacity: 0.16;
+      filter: saturate(0.2);
+    }
+
+    .board-cards .card.dimmed:hover {
+      opacity: 0.55;
+      filter: saturate(0.65);
+    }
+
+    .card.updating {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    /* Tactile corkboard pin bar (visible in Board View) */
+    .card-pin-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px 5px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
+      border-bottom: 1px solid rgba(30, 36, 54, 0.65);
+      touch-action: none;
+      position: relative;
+    }
+
+    .board-cards .card-pin-bar {
+      display: flex;
+    }
+
+    .card-id-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-pin-jewel {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, var(--node-accent, var(--accent)) 62%, #000000 100%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 10px var(--node-accent, var(--accent)), 0 2px 4px rgba(0, 0, 0, 0.9);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .card-grip-dots {
+      display: inline-flex;
+      gap: 3px;
+      opacity: 0.5;
+    }
+
+    .card-grip-dots i {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      display: block;
+    }
+
+    .card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #04060a;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      transition: transform 0.25s ease;
+    }
+
+    .card-media:hover img {
+      transform: scale(1.03);
+    }
+
+    .media-zoom-hint {
+      position: absolute;
+      right: 9px;
+      bottom: 9px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--bone);
+      font-size: 0.7rem;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .card-body {
+      padding: 13px 15px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      letter-spacing: 0.015em;
+    }
+
+    .badge-music { background: var(--cat-music-bg); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.25); }
+    .badge-todo { background: var(--cat-todo-bg); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.25); }
+    .badge-shopping { background: var(--cat-shopping-bg); color: #99f6e4; border: 1px solid rgba(45, 212, 191, 0.25); }
+    .badge-general { background: var(--cat-general-bg); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.25); }
+    .badge-unclassified { background: var(--cat-unclassified-bg); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.25); }
+
+    .badge-type {
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-muted);
+      font-weight: 500;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .card-date {
+      font-size: 0.71rem;
+      color: var(--text-subtle);
+      white-space: nowrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 650;
+      line-height: 1.35;
+      color: #f3f4fa;
+      overflow-wrap: anywhere;
+    }
+
+    .card-summary {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.46;
+      overflow-wrap: anywhere;
+    }
+
+    .card-content {
+      margin: 2px 0 0;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-inset);
+      border: 1px solid rgba(30, 36, 54, 0.9);
+      font-size: 0.81rem;
+      color: #cdd3e6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 138px;
+      overflow-y: auto;
+      user-select: text;
+      -webkit-user-select: text;
+      cursor: text;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: fit-content;
+      max-width: 100%;
+      margin-top: 2px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid rgba(116, 124, 240, 0.36);
+      color: #d6dbff;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .link-btn:hover {
+      background: rgba(116, 124, 240, 0.25);
+      border-color: rgba(165, 180, 252, 0.65);
+      color: #ffffff;
+    }
+
+    .link-btn-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-footer {
+      padding: 10px 15px 12px;
+      border-top: 1px solid rgba(30, 36, 54, 0.8);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(3, 4, 8, 0.55);
+    }
+
+    .cat-select {
+      flex: 1;
+      min-width: 0;
+      height: 33px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.79rem;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .cat-select:focus {
+      border-color: var(--accent);
+    }
+
+    .delete-btn {
+      height: 33px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(220, 38, 38, 0.32);
+      background: var(--danger-soft);
+      color: #fca5a5;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .delete-btn:hover {
+      background: rgba(220, 38, 38, 0.28);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #ffffff;
+    }
+
+    /* Empty state in Grid View */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 58px 20px;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border-strong);
+      background: rgba(10, 12, 18, 0.72);
+      color: var(--text-muted);
+    }
+
+    .empty-icon {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 6px;
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-size: 1.08rem;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.88rem;
+    }
+
+    /* ==================== MODALS ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .lightbox-panel {
+      position: relative;
+      max-width: min(94vw, 1040px);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-img-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      max-height: 76vh;
+      overflow: auto;
+    }
+
+    .lightbox-img-wrap img {
+      display: block;
+      max-width: 100%;
+      max-height: 76vh;
+      object-fit: contain;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .lightbox-caption {
+      font-size: 0.87rem;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lightbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.78);
+      color: var(--bone);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-close-btn:hover {
+      background: rgba(30, 36, 54, 0.95);
+      color: #ffffff;
+    }
+
+    .confirm-panel {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-top: 2px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88);
+    }
+
+    .confirm-panel h3 {
+      margin: 0 0 8px;
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-size: 1.1rem;
+      color: #f4f5fb;
+    }
+
+    .confirm-panel p {
+      margin: 0 0 20px;
+      font-size: 0.89rem;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-secondary, .btn-danger {
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    /* ==================== TOAST ==================== */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 390px);
+    }
+
+    .toast {
+      background: rgba(12, 15, 24, 0.94);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+      animation: fadeDown 0.2s ease;
+    }
+
+    .toast.error {
+      background: rgba(48, 12, 18, 0.96);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 780px) {
+      .brand-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+      }
+
+      .header-actions {
+        max-width: none;
+      }
+
+      .brand-quote {
+        white-space: normal;
+      }
+
+      .board-hint {
+        display: none;
+      }
+
+      .save-indicator {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar-inner {
+        padding: 10px 12px 8px;
+        gap: 8px;
+      }
+
+      .view-btn span {
+        display: none;
+      }
+
+      .hud-label {
+        display: none;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+      }
+
+      .grid-container {
+        padding: 14px 12px 48px;
+      }
+    }
+  </style>
+</head>
+<body class="view-board">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2c-4.4 0-8 3.2-8 7.5 0 2.6 1.3 4.8 3.2 6.1V19a1.5 1.5 0 0 0 1.5 1.5h6.6a1.5 1.5 0 0 0 1.5-1.5v-3.4c1.9-1.3 3.2-3.5 3.2-6.1C20 5.2 16.4 2 12 2z"/>
+              <circle cx="9.2" cy="10.5" r="1.4" fill="currentColor" stroke="none"/>
+              <circle cx="14.8" cy="10.5" r="1.4" fill="currentColor" stroke="none"/>
+              <path d="M10.5 20.5v-2.5m3 2.5v-2.5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-line">
+              <h1>Marie's Archive</h1>
+              <span class="count-pill" id="itemCount">0 relics</span>
+            </div>
+            <p class="brand-quote" id="marieQuote" title="Summon another remark">"A tidy ledger keeps the restless silent."</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m20 20-3.5-3.5"/>
+              </svg>
+            </span>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Scry the archives..."
+              autocomplete="off"
+              aria-label="Search the archive"
+            />
+            <button
+              type="button"
+              id="clearSearchBtn"
+              class="search-clear"
+              aria-label="Clear scry"
+              title="Clear scry"
+            >×</button>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="View mode">
+            <button
+              type="button"
+              id="viewBoardBtn"
+              class="view-btn active"
+              title="Spatial reliquary board"
+              aria-pressed="true"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="6" rx="1"/>
+                <rect x="14" y="4" width="7" height="6" rx="1"/>
+                <rect x="9" y="14" width="8" height="7" rx="1"/>
+                <path d="M10 6h4M13 10v4"/>
+              </svg>
+              <span>Board</span>
+            </button>
+            <button
+              type="button"
+              id="viewGridBtn"
+              class="view-btn"
+              title="Classic archive ledger"
+              aria-pressed="false"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+              </svg>
+              <span>Grid</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="refreshBtn"
+            class="icon-btn"
+            aria-label="Recall the ledger"
+            title="Recall the ledger"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <nav class="tabs" id="categoryTabs" aria-label="Filter by chamber">
+          <button type="button" class="tab-btn active" data-category="" title="Show every chamber">All Chambers</button>
+          <button type="button" class="tab-btn" data-category="music" title="Music & hymns">🎵 Music</button>
+          <button type="button" class="tab-btn" data-category="todo" title="Obligations & tasks">✅ To-Do</button>
+          <button type="button" class="tab-btn" data-category="shopping" title="Provisions & errands">🛒 Shopping</button>
+          <button type="button" class="tab-btn" data-category="general" title="General notes & lore">📝 General</button>
+          <button type="button" class="tab-btn" data-category="unclassified" title="Relics awaiting verdict">📥 Unclassified</button>
+        </nav>
+        <span class="save-indicator" id="saveIndicator" aria-live="polite">
+          <span class="save-dot" aria-hidden="true"></span>
+          <span id="saveIndicatorText">Sealed</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div id="errorBanner" class="status-banner" role="alert"></div>
+
+  <!-- Spatial Corkboard / Node Canvas View -->
+  <section id="boardViewport" class="board-viewport" aria-label="Interactive archive board">
+    <div id="boardWorld" class="board-world">
+      <svg id="connectionsLayer" class="connections-layer" aria-hidden="true"></svg>
+      <div id="boardCards" class="board-cards"></div>
+    </div>
+
+    <div id="boardOverlayState" class="board-overlay-state" aria-live="polite">
+      <div class="empty-icon" id="boardOverlayIcon">🕯</div>
+      <h2 id="boardOverlayTitle">Summoning the ledger...</h2>
+      <p id="boardOverlayDesc">My attendants are retrieving your bound relics.</p>
+    </div>
+
+    <div class="board-hud" role="toolbar" aria-label="Board controls">
+      <button type="button" class="hud-btn" id="zoomOutBtn" title="Zoom out" aria-label="Zoom out">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+      </button>
+      <button type="button" class="hud-btn hud-zoom-readout" id="zoomResetBtn" title="Reset scale to 100%" aria-label="Reset zoom to 100%">100%</button>
+      <button type="button" class="hud-btn" id="zoomInBtn" title="Zoom in" aria-label="Zoom in">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+
+      <span class="hud-sep" aria-hidden="true"></span>
+
+      <button type="button" class="hud-btn" id="fitViewBtn" title="Center all relics in view" aria-label="Center view">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9V5a2 2 0 0 1 2-2h4M21 9V5a2 2 0 0 0-2-2h-4M3 15v4a2 2 0 0 0 2 2h4M21 15v4a2 2 0 0 1-2 2h-4"/>
+        </svg>
+        <span class="hud-label">Center</span>
+      </button>
+
+      <button type="button" class="hud-btn" id="autoArrangeBtn" title="Order the board cleanly by chamber" aria-label="Auto-arrange board">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span class="hud-label">Order</span>
+      </button>
+
+      <button type="button" class="hud-btn active" id="toggleThreadsBtn" title="Toggle connecting threads" aria-pressed="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="5" cy="6" r="2.5"/>
+          <circle cx="19" cy="18" r="2.5"/>
+          <path d="M7.2 7.5c4 3.5 5.6 5.5 9.6 9"/>
+        </svg>
+        <span class="hud-label">Threads</span>
+      </button>
+    </div>
+
+    <span class="board-hint" aria-hidden="true">Drag void to pan · Scroll to zoom · Drag cards to pin</span>
+  </section>
+
+  <!-- Classic Grid / Ledger View -->
+  <main class="grid-container">
+    <section id="itemsGrid" class="grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Image lightbox modal -->
+  <div id="imageModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Expanded relic view">
+    <div class="lightbox-panel">
+      <button type="button" id="closeImageModalBtn" class="modal-close-btn" aria-label="Dismiss" title="Dismiss">×</button>
+      <div class="lightbox-img-wrap">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+      <div class="lightbox-bar">
+        <span id="lightboxCaption" class="lightbox-caption"></span>
+        <div class="lightbox-actions">
+          <a id="lightboxOpenRaw" class="link-btn" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:0;">
+            Unseal original ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete confirmation modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-panel">
+      <h3 id="confirmTitle">Discard from the archive?</h3>
+      <p id="confirmMessage">Shall I banish this relic into oblivion? Once torn from the ledger, even the Skull Heart cannot restore it.</p>
+      <div class="confirm-actions">
+        <button type="button" id="cancelDeleteBtn" class="btn-secondary">Spare it</button>
+        <button type="button" id="confirmDeleteBtn" class="btn-danger">Banish</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const CATEGORY_META = {
+        music: {
+          label: "🎵 Music",
+          selectLabel: "🎵 Music — Hymns",
+          shortLabel: "Music",
+          color: "#c084fc",
+        },
+        todo: {
+          label: "✅ To-Do",
+          selectLabel: "✅ To-Do — Duties",
+          shortLabel: "To-Do",
+          color: "#34d399",
+        },
+        shopping: {
+          label: "🛒 Shopping",
+          selectLabel: "🛒 Shopping — Provisions",
+          shortLabel: "Shopping",
+          color: "#2dd4bf",
+        },
+        general: {
+          label: "📝 General",
+          selectLabel: "📝 General — Notes",
+          shortLabel: "General",
+          color: "#38bdf8",
+        },
+        unclassified: {
+          label: "📥 Unclassified",
+          selectLabel: "📥 Unclassified — Awaiting",
+          shortLabel: "Unclassified",
+          color: "#fbbf24",
+        },
+      };
+
+      const SELECTABLE_CATEGORIES = ["music", "todo", "shopping", "general", "unclassified"];
+      const TYPE_LABELS = { text: "Scroll", link: "Thread", image: "Relic" };
+
+      const CARD_WIDTH = 310;
+      const EST_CARD_HEIGHT = 240;
+      const GRID_GAP_X = 96;
+      const GRID_GAP_Y = 88;
+      const DOT_SPACING = 38;
+      const MIN_ZOOM = 0.28;
+      const MAX_ZOOM = 2.0;
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const STOPWORDS = new Set([
+        "that", "this", "with", "from", "your", "have", "will", "what", "when", "where",
+        "about", "into", "more", "some", "them", "then", "than", "also", "been", "were",
+        "they", "their", "there", "which", "would", "could", "should", "just", "like",
+        "https", "http", "open", "spotify", "artist", "track", "album", "playlist", "youtube",
+        "para", "como", "esta", "este", "esto", "unos", "unas", "pero", "todo", "toda",
+        "sobre", "entre", "desde", "hasta", "donde", "cuando", "porque", "tiene", "hacer",
+        "solo", "más", "muy", "también", "bien", "algo", "nada", "aquí", "nota", "item",
+        "link", "text", "image", "saved", "archived", "summary", "general", "music", "shopping",
+      ]);
+
+      const STORAGE_KEY_VIEW = "marie_archive_view";
+      const STORAGE_KEY_THREADS = "marie_archive_threads";
+
+      const state = {
+        viewMode: localStorage.getItem(STORAGE_KEY_VIEW) === "grid" ? "grid" : "board",
+        showThreads: localStorage.getItem(STORAGE_KEY_THREADS) !== "0",
+        category: "",
+        query: "",
+        allItems: [],
+        matchIds: new Set(),
+        positions: new Map(), // id -> { x, y }
+        cardElements: new Map(), // id -> HTMLElement (board)
+        pendingDeleteId: null,
+        searchTimer: null,
+        requestSeq: 0,
+        hasLoadedOnce: false,
+        loading: true,
+        topZ: 10,
+        // Camera
+        panX: 80,
+        panY: 80,
+        zoom: 1,
+        hasInitialFit: false,
+        // RAF thread update
+        threadRaf: null,
+        saveIndicatorTimer: null,
+      };
+
+      // DOM elements
+      const body = document.body;
+      const itemCount = document.getElementById("itemCount");
+      const marieQuoteEl = document.getElementById("marieQuote");
+      const errorBanner = document.getElementById("errorBanner");
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const categoryTabs = document.getElementById("categoryTabs");
+      const viewBoardBtn = document.getElementById("viewBoardBtn");
+      const viewGridBtn = document.getElementById("viewGridBtn");
+      const saveIndicator = document.getElementById("saveIndicator");
+      const saveIndicatorText = document.getElementById("saveIndicatorText");
+
+      const boardViewport = document.getElementById("boardViewport");
+      const boardWorld = document.getElementById("boardWorld");
+      const connectionsLayer = document.getElementById("connectionsLayer");
+      const boardCards = document.getElementById("boardCards");
+      const boardOverlayState = document.getElementById("boardOverlayState");
+      const boardOverlayIcon = document.getElementById("boardOverlayIcon");
+      const boardOverlayTitle = document.getElementById("boardOverlayTitle");
+      const boardOverlayDesc = document.getElementById("boardOverlayDesc");
+
+      const zoomOutBtn = document.getElementById("zoomOutBtn");
+      const zoomInBtn = document.getElementById("zoomInBtn");
+      const zoomResetBtn = document.getElementById("zoomResetBtn");
+      const fitViewBtn = document.getElementById("fitViewBtn");
+      const autoArrangeBtn = document.getElementById("autoArrangeBtn");
+      const toggleThreadsBtn = document.getElementById("toggleThreadsBtn");
+
+      const itemsGrid = document.getElementById("itemsGrid");
+
+      const imageModal = document.getElementById("imageModal");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxCaption = document.getElementById("lightboxCaption");
+      const lightboxOpenRaw = document.getElementById("lightboxOpenRaw");
+      const closeImageModalBtn = document.getElementById("closeImageModalBtn");
+
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmMessage = document.getElementById("confirmMessage");
+      const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+      const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+      const toastContainer = document.getElementById("toastContainer");
+
+      // ==================== UTILITIES ====================
+      function showToast(message, isError = false) {
+        const toast = document.createElement("div");
+        toast.className = isError ? "toast error" : "toast";
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+        window.setTimeout(() => toast.remove(), 2900);
+      }
+
+      function flashSaveIndicator(label = "Sealed") {
+        saveIndicatorText.textContent = label;
+        saveIndicator.classList.add("visible");
+        window.clearTimeout(state.saveIndicatorTimer);
+        state.saveIndicatorTimer = window.setTimeout(() => {
+          saveIndicator.classList.remove("visible");
+        }, 1600);
+      }
+
+      function setErrorBanner(message) {
+        if (!message) {
+          errorBanner.textContent = "";
+          errorBanner.classList.remove("visible");
+          return;
+        }
+        errorBanner.textContent = message;
+        errorBanner.classList.add("visible");
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      async function loadMarieQuote() {
+        try {
+          const response = await fetch("/api/quote", { cache: "no-store" });
+          if (!response.ok) return;
+          const data = await response.json();
+          if (data && data.quote) {
+            marieQuoteEl.textContent = `"${data.quote}"`;
+          }
+        } catch {
+          // Keep current quote quietly.
+        }
+      }
+
+      function formatDate(isoString) {
+        if (!isoString) return "";
+        const parsed = new Date(isoString);
+        if (Number.isNaN(parsed.getTime())) return isoString;
+        try {
+          return new Intl.DateTimeFormat("en-US", {
+            month: "short",
+            day: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(parsed);
+        } catch {
+          return isoString.replace("T", " ").slice(0, 16);
+        }
+      }
+
+      function extractSafeUrl(text) {
+        if (!text) return null;
+        const match = text.match(/(?:https?:\/\/\S+|www\.\S+)/i);
+        if (!match) return null;
+
+        let candidate = match[0].replace(/[),.;!?]+$/, "");
+        if (/^www\./i.test(candidate)) {
+          candidate = `https://${candidate}`;
+        }
+
+        try {
+          const url = new URL(candidate);
+          if (url.protocol === "http:" || url.protocol === "https:") {
+            return url.href;
+          }
+        } catch {
+          return null;
+        }
+        return null;
+      }
+
+      function getLinkLabel(urlString) {
+        try {
+          const parsed = new URL(urlString);
+          return parsed.hostname.replace(/^www\./i, "");
+        } catch {
+          return "external";
+        }
+      }
+
+      function isBareUrlContent(text, extractedUrl) {
+        if (!text || !extractedUrl) return false;
+        const trimmed = text.trim();
+        const normalized = /^www\./i.test(trimmed) ? `https://${trimmed}` : trimmed;
+        return normalized === extractedUrl || trimmed === extractedUrl;
+      }
+
+      function hasValidCoords(item) {
+        return (
+          typeof item.pos_x === "number" &&
+          Number.isFinite(item.pos_x) &&
+          typeof item.pos_y === "number" &&
+          Number.isFinite(item.pos_y)
+        );
+      }
+
+      function isFiltered() {
+        return Boolean(state.category || state.query.trim());
+      }
+
+      function updateCountLabel() {
+        const total = state.allItems.length;
+        const matched = state.matchIds.size;
+        if (isFiltered() && total > 0 && matched !== total) {
+          itemCount.textContent = `${matched} / ${total} relics`;
+        } else {
+          itemCount.textContent = matched === 1 ? "1 relic" : `${matched} relics`;
+        }
+      }
+
+      // ==================== MODALS ====================
+      function openImageModal(imageUrl, title) {
+        lightboxImg.src = imageUrl;
+        lightboxImg.alt = title || "Bound relic";
+        lightboxCaption.textContent = title || "Bound relic";
+        lightboxOpenRaw.href = imageUrl;
+        imageModal.classList.add("open");
+      }
+
+      function closeImageModal() {
+        imageModal.classList.remove("open");
+        lightboxImg.src = "";
+      }
+
+      function openDeleteModal(item) {
+        state.pendingDeleteId = item.id;
+        const title = item.short_title || `Relic #${item.id}`;
+        confirmMessage.textContent = `Shall I banish "${title}" into oblivion? Once torn from the ledger, even the Skull Heart cannot restore it.`;
+        confirmModal.classList.add("open");
+        confirmDeleteBtn.focus();
+      }
+
+      function closeDeleteModal() {
+        state.pendingDeleteId = null;
+        confirmModal.classList.remove("open");
+      }
+
+      // ==================== CAMERA / VIEWPORT ====================
+      function applyCameraTransform() {
+        boardWorld.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom})`;
+        const scaledStep = Math.max(14, DOT_SPACING * state.zoom);
+        boardViewport.style.backgroundSize = `${scaledStep}px ${scaledStep}px`;
+        boardViewport.style.backgroundPosition = `${state.panX}px ${state.panY}px`;
+        zoomResetBtn.textContent = `${Math.round(state.zoom * 100)}%`;
+      }
+
+      function zoomAtViewportPoint(newZoom, viewX, viewY) {
+        const clamped = clamp(newZoom, MIN_ZOOM, MAX_ZOOM);
+        const worldX = (viewX - state.panX) / state.zoom;
+        const worldY = (viewY - state.panY) / state.zoom;
+        state.zoom = clamped;
+        state.panX = viewX - worldX * clamped;
+        state.panY = viewY - worldY * clamped;
+        applyCameraTransform();
+      }
+
+      function fitViewToItems(useMatchedOnly = false) {
+        const items = useMatchedOnly
+          ? state.allItems.filter((it) => state.matchIds.has(it.id))
+          : state.allItems;
+        const target = items.length ? items : state.allItems;
+        if (!target.length) {
+          state.zoom = 1;
+          state.panX = boardViewport.clientWidth / 2;
+          state.panY = boardViewport.clientHeight / 2;
+          applyCameraTransform();
+          return;
+        }
+
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+
+        for (const item of target) {
+          const pos = state.positions.get(item.id);
+          if (!pos) continue;
+          const cardEl = state.cardElements.get(item.id);
+          const w = cardEl ? cardEl.offsetWidth || CARD_WIDTH : CARD_WIDTH;
+          const h = cardEl ? cardEl.offsetHeight || EST_CARD_HEIGHT : EST_CARD_HEIGHT;
+          if (pos.x < minX) minX = pos.x;
+          if (pos.y < minY) minY = pos.y;
+          if (pos.x + w > maxX) maxX = pos.x + w;
+          if (pos.y + h > maxY) maxY = pos.y + h;
+        }
+
+        if (!Number.isFinite(minX)) return;
+
+        const vw = Math.max(280, boardViewport.clientWidth);
+        const vh = Math.max(240, boardViewport.clientHeight);
+        const padX = vw < 600 ? 28 : 72;
+        const padTop = vw < 600 ? 26 : 54;
+        const padBottom = 86;
+
+        const contentW = Math.max(100, maxX - minX);
+        const contentH = Math.max(100, maxY - minY);
+        const availW = Math.max(120, vw - padX * 2);
+        const availH = Math.max(120, vh - padTop - padBottom);
+
+        const nextZoom = clamp(Math.min(availW / contentW, availH / contentH, 1.05), MIN_ZOOM, MAX_ZOOM);
+        state.zoom = nextZoom;
+        state.panX = (vw - contentW * nextZoom) / 2 - minX * nextZoom;
+        state.panY = padTop + (availH - contentH * nextZoom) / 2 - minY * nextZoom;
+        applyCameraTransform();
+      }
+
+      // ==================== LAYOUT & AUTO-ARRANGE ====================
+      function getCategoryOrderIndex(cat) {
+        const idx = SELECTABLE_CATEGORIES.indexOf(cat);
+        return idx === -1 ? SELECTABLE_CATEGORIES.length : idx;
+      }
+
+      function computeOrderedLayout(items) {
+        const grouped = new Map();
+        for (const item of items) {
+          const cat = item.category || "unclassified";
+          if (!grouped.has(cat)) grouped.set(cat, []);
+          grouped.get(cat).push(item);
+        }
+
+        const sortedCats = [...grouped.keys()].sort(
+          (a, b) => getCategoryOrderIndex(a) - getCategoryOrderIndex(b)
+        );
+
+        const result = new Map();
+        const colsPerRow = items.length <= 4 ? Math.max(2, items.length) : items.length <= 9 ? 3 : 4;
+        const cellW = CARD_WIDTH + GRID_GAP_X;
+        const cellH = EST_CARD_HEIGHT + GRID_GAP_Y;
+
+        // Place items grouped by category in clean spaced rows.
+        let cursorY = 40;
+        for (const cat of sortedCats) {
+          const list = grouped.get(cat).slice().sort((a, b) => b.id - a.id);
+          // Account for actual measured card heights when available.
+          let col = 0;
+          let rowMaxH = 0;
+          const catOffset = (sortedCats.indexOf(cat) % 2) * 28; // subtle organic stagger
+
+          for (const item of list) {
+            const cardEl = state.cardElements.get(item.id);
+            const h = cardEl ? cardEl.offsetHeight || EST_CARD_HEIGHT : EST_CARD_HEIGHT;
+            const x = 60 + catOffset + col * cellW;
+            const y = cursorY;
+            result.set(item.id, { x: Math.round(x), y: Math.round(y) });
+            if (h > rowMaxH) rowMaxH = h;
+            col += 1;
+            if (col >= colsPerRow) {
+              col = 0;
+              cursorY += Math.max(EST_CARD_HEIGHT, rowMaxH) + GRID_GAP_Y;
+              rowMaxH = 0;
+            }
+          }
+
+          if (col > 0) {
+            cursorY += Math.max(EST_CARD_HEIGHT, rowMaxH) + GRID_GAP_Y + 24;
+          } else {
+            cursorY += 24;
+          }
+        }
+
+        return result;
+      }
+
+      function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh, margin = 28) {
+        return !(
+          ax + aw + margin <= bx ||
+          bx + bw + margin <= ax ||
+          ay + ah + margin <= by ||
+          by + bh + margin <= ay
+        );
+      }
+
+      function ensureAllPositionsAssigned() {
+        const occupied = [];
+        for (const item of state.allItems) {
+          if (hasValidCoords(item)) {
+            const pos = { x: item.pos_x, y: item.pos_y };
+            state.positions.set(item.id, pos);
+            occupied.push({ x: pos.x, y: pos.y, w: CARD_WIDTH, h: EST_CARD_HEIGHT });
+          } else if (state.positions.has(item.id)) {
+            const pos = state.positions.get(item.id);
+            occupied.push({ x: pos.x, y: pos.y, w: CARD_WIDTH, h: EST_CARD_HEIGHT });
+          }
+        }
+
+        const unplaced = state.allItems
+          .filter((item) => !hasValidCoords(item) && !state.positions.has(item.id))
+          .sort((a, b) => {
+            const ca = getCategoryOrderIndex(a.category || "unclassified");
+            const cb = getCategoryOrderIndex(b.category || "unclassified");
+            if (ca !== cb) return ca - cb;
+            return b.id - a.id;
+          });
+
+        if (!unplaced.length) return;
+
+        // If nobody has saved positions yet, give everyone a clean grouped constellation.
+        if (occupied.length === 0) {
+          const layout = computeOrderedLayout(unplaced);
+          for (const [id, pos] of layout.entries()) {
+            state.positions.set(id, pos);
+          }
+          return;
+        }
+
+        // Otherwise drop unplaced cards neatly into free grid slots without overlapping existing ones.
+        const cols = Math.max(2, Math.min(4, Math.ceil(Math.sqrt(state.allItems.length))));
+        const stepX = CARD_WIDTH + GRID_GAP_X;
+        const stepY = EST_CARD_HEIGHT + GRID_GAP_Y;
+        let slot = 0;
+
+        for (const item of unplaced) {
+          let placed = false;
+          while (!placed && slot < 400) {
+            const cx = 60 + (slot % cols) * stepX;
+            const cy = 40 + Math.floor(slot / cols) * stepY;
+            const collides = occupied.some((r) =>
+              rectsOverlap(cx, cy, CARD_WIDTH, EST_CARD_HEIGHT, r.x, r.y, r.w, r.h, 30)
+            );
+            slot += 1;
+            if (!collides) {
+              state.positions.set(item.id, { x: cx, y: cy });
+              occupied.push({ x: cx, y: cy, w: CARD_WIDTH, h: EST_CARD_HEIGHT });
+              placed = true;
+            }
+          }
+        }
+      }
+
+      // ==================== KEYWORD EXTRACTION & SVG THREADS ====================
+      function extractKeywords(item) {
+        const raw = `${item.short_title || ""} ${item.summary || ""} ${item.content || ""}`
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+
+        const tokens = raw.match(/[a-z0-9]{4,}/g) || [];
+        const set = new Set();
+        for (const tok of tokens) {
+          if (STOPWORDS.has(tok)) continue;
+          if (/^\d+$/.test(tok)) continue;
+          set.add(tok);
+        }
+
+        const url = extractSafeUrl(item.content || "");
+        if (url) {
+          const host = getLinkLabel(url).toLowerCase();
+          if (host && host !== "external") set.add(`host:${host}`);
+        }
+        return set;
+      }
+
+      function getPinAnchor(itemId) {
+        const pos = state.positions.get(itemId);
+        if (!pos) return null;
+        const cardEl = state.cardElements.get(itemId);
+        const w = cardEl ? cardEl.offsetWidth || CARD_WIDTH : CARD_WIDTH;
+        return { x: pos.x + w / 2, y: pos.y + 16 };
+      }
+
+      function buildCurvedPath(a, b) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const sag = clamp(dist * 0.11, 14, 62);
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2 + sag;
+        return {
+          d: `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`,
+          midX: mx,
+          midY: (a.y + b.y) / 2 + sag * 0.5,
+        };
+      }
+
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function computeEdges(items) {
+        const edges = [];
+        const byCat = new Map();
+        const keywords = new Map();
+
+        for (const item of items) {
+          const cat = item.category || "unclassified";
+          if (!byCat.has(cat)) byCat.set(cat, []);
+          byCat.get(cat).push(item);
+          keywords.set(item.id, extractKeywords(item));
+        }
+
+        // 1) Same-category Minimum Spanning Tree (Prim's algorithm by distance)
+        for (const [cat, group] of byCat.entries()) {
+          if (group.length < 2) continue;
+          const color = (CATEGORY_META[cat] && CATEGORY_META[cat].color) || "#747cf0";
+          const visited = new Set([group[0].id]);
+
+          while (visited.size < group.length) {
+            let bestA = null;
+            let bestB = null;
+            let bestDist = Infinity;
+
+            for (const a of group) {
+              if (!visited.has(a.id)) continue;
+              const pa = getPinAnchor(a.id);
+              if (!pa) continue;
+              for (const b of group) {
+                if (visited.has(b.id)) continue;
+                const pb = getPinAnchor(b.id);
+                if (!pb) continue;
+                const d = Math.hypot(pb.x - pa.x, pb.y - pa.y);
+                if (d < bestDist) {
+                  bestDist = d;
+                  bestA = a;
+                  bestB = b;
+                }
+              }
+            }
+
+            if (!bestB) break;
+            visited.add(bestB.id);
+            edges.push({
+              kind: "category",
+              a: bestA.id,
+              b: bestB.id,
+              color,
+            });
+          }
+        }
+
+        // 2) Cross-category shared-keyword / shared-host threads (subtle dashed silk)
+        const crossCounts = new Map();
+        const candidates = [];
+
+        for (let i = 0; i < items.length; i += 1) {
+          for (let j = i + 1; j < items.length; j += 1) {
+            const a = items[i];
+            const b = items[j];
+            if ((a.category || "unclassified") === (b.category || "unclassified")) continue;
+
+            const ka = keywords.get(a.id);
+            const kb = keywords.get(b.id);
+            let shared = 0;
+            for (const token of ka) {
+              if (kb.has(token)) shared += 1;
+            }
+            if (shared > 0) {
+              candidates.push({ a: a.id, b: b.id, weight: shared });
+            }
+          }
+        }
+
+        candidates.sort((x, y) => y.weight - x.weight);
+        for (const cand of candidates) {
+          const ca = crossCounts.get(cand.a) || 0;
+          const cb = crossCounts.get(cand.b) || 0;
+          if (ca >= 2 || cb >= 2) continue;
+          crossCounts.set(cand.a, ca + 1);
+          crossCounts.set(cand.b, cb + 1);
+          edges.push({
+            kind: "keyword",
+            a: cand.a,
+            b: cand.b,
+            color: "#9aa8d4",
+          });
+        }
+
+        return edges;
+      }
+
+      function renderConnectionsNow() {
+        if (!state.showThreads || state.viewMode !== "board") {
+          connectionsLayer.replaceChildren();
+          return;
+        }
+
+        const edges = computeEdges(state.allItems);
+        const filtered = isFiltered();
+        const frag = document.createDocumentFragment();
+
+        for (const edge of edges) {
+          const pa = getPinAnchor(edge.a);
+          const pb = getPinAnchor(edge.b);
+          if (!pa || !pb) continue;
+
+          const active = !filtered || (state.matchIds.has(edge.a) && state.matchIds.has(edge.b));
+          const g = createSvgEl("g", {
+            class: active ? "thread-group" : "thread-group dimmed",
+          });
+
+          const { d, midX, midY } = buildCurvedPath(pa, pb);
+
+          if (edge.kind === "category") {
+            // Soft outer glow stroke
+            g.appendChild(
+              createSvgEl("path", {
+                d,
+                fill: "none",
+                stroke: edge.color,
+                "stroke-width": active ? "4.5" : "2.5",
+                "stroke-opacity": active ? "0.18" : "0.08",
+                "stroke-linecap": "round",
+              })
+            );
+            // Crisp thread core
+            g.appendChild(
+              createSvgEl("path", {
+                d,
+                fill: "none",
+                stroke: edge.color,
+                "stroke-width": "1.5",
+                "stroke-opacity": active ? "0.68" : "0.28",
+                "stroke-linecap": "round",
+              })
+            );
+          } else {
+            // Cross-category shared theme thread (dashed spectral silver)
+            g.appendChild(
+              createSvgEl("path", {
+                d,
+                fill: "none",
+                stroke: edge.color,
+                "stroke-width": "1.2",
+                "stroke-opacity": active ? "0.45" : "0.15",
+                "stroke-dasharray": "5 6",
+                "stroke-linecap": "round",
+              })
+            );
+            // Subtle diamond sigil at midpoint
+            const r = 3.2;
+            const pts = `${midX.toFixed(1)},${(midY - r).toFixed(1)} ${(midX + r).toFixed(1)},${midY.toFixed(1)} ${midX.toFixed(1)},${(midY + r).toFixed(1)} ${(midX - r).toFixed(1)},${midY.toFixed(1)}`;
+            g.appendChild(
+              createSvgEl("polygon", {
+                points: pts,
+                fill: "#090b12",
+                stroke: edge.color,
+                "stroke-width": "1",
+                "stroke-opacity": active ? "0.7" : "0.2",
+              })
+            );
+          }
+
+          frag.appendChild(g);
+        }
+
+        connectionsLayer.replaceChildren(frag);
+      }
+
+      function scheduleConnectionsRender() {
+        if (state.threadRaf !== null) return;
+        state.threadRaf = window.requestAnimationFrame(() => {
+          state.threadRaf = null;
+          renderConnectionsNow();
+        });
+      }
+
+      // ==================== CARD BUILDER ====================
+      function buildCard(item, forBoard = false) {
+        const catKey = item.category || "unclassified";
+        const catMeta = CATEGORY_META[catKey] || {
+          label: catKey,
+          selectLabel: catKey,
+          shortLabel: catKey,
+        };
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.dataset.id = String(item.id);
+        card.dataset.category = catKey;
+
+        if (forBoard) {
+          const pinBar = document.createElement("div");
+          pinBar.className = "card-pin-bar";
+          pinBar.title = "Drag to reposition relic";
+
+          const idTag = document.createElement("span");
+          idTag.className = "card-id-tag";
+          idTag.textContent = `#${item.id}`;
+
+          const pinJewel = document.createElement("span");
+          pinJewel.className = "card-pin-jewel";
+          pinJewel.setAttribute("aria-hidden", "true");
+
+          const grip = document.createElement("span");
+          grip.className = "card-grip-dots";
+          grip.setAttribute("aria-hidden", "true");
+          grip.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+
+          pinBar.append(idTag, pinJewel, grip);
+          card.appendChild(pinBar);
+        }
+
+        if (item.image_url) {
+          const media = document.createElement("div");
+          media.className = "card-media";
+          media.setAttribute("role", "button");
+          media.setAttribute("tabindex", "0");
+          media.setAttribute("aria-label", `Inspect relic: ${item.short_title || "Image"}`);
+
+          const img = document.createElement("img");
+          img.src = item.image_url;
+          img.alt = item.short_title || "Bound image relic";
+          img.loading = "lazy";
+          img.draggable = false;
+
+          const zoomHint = document.createElement("span");
+          zoomHint.className = "media-zoom-hint";
+          zoomHint.textContent = "Inspect relic";
+
+          const triggerOpen = () => openImageModal(item.image_url, item.short_title);
+          media.addEventListener("click", triggerOpen);
+          media.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              triggerOpen();
+            }
+          });
+
+          media.append(img, zoomHint);
+          card.appendChild(media);
+        }
+
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "card-body";
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+
+        const badges = document.createElement("div");
+        badges.className = "badges";
+
+        const catBadge = document.createElement("span");
+        catBadge.className = `badge badge-${catKey}`;
+        catBadge.textContent = catMeta.label;
+        badges.appendChild(catBadge);
+
+        const typeBadge = document.createElement("span");
+        typeBadge.className = "badge badge-type";
+        typeBadge.textContent = TYPE_LABELS[item.type] || item.type || "Scroll";
+        badges.appendChild(typeBadge);
+
+        const formattedDate = formatDate(item.created_at);
+        const dateEl = document.createElement("time");
+        dateEl.className = "card-date";
+        dateEl.dateTime = item.created_at || "";
+        dateEl.title = formattedDate ? `Inscribed on ${formattedDate}` : "";
+        dateEl.textContent = formattedDate;
+
+        meta.append(badges, dateEl);
+        bodyEl.appendChild(meta);
+
+        const title = document.createElement("h2");
+        title.className = "card-title";
+        title.textContent = item.short_title || `Relic #${item.id}`;
+        bodyEl.appendChild(title);
+
+        if (item.summary && item.summary.trim()) {
+          const summary = document.createElement("p");
+          summary.className = "card-summary";
+          summary.textContent = item.summary;
+          bodyEl.appendChild(summary);
+        }
+
+        const rawContent = (item.content || "").trim();
+        const extractedUrl = extractSafeUrl(rawContent);
+        if (extractedUrl) {
+          const link = document.createElement("a");
+          link.className = "link-btn";
+          link.href = extractedUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+
+          const linkText = document.createElement("span");
+          linkText.className = "link-btn-label";
+          linkText.textContent = `Follow the thread · ${getLinkLabel(extractedUrl)}`;
+
+          const arrow = document.createElement("span");
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "↗";
+
+          link.append(linkText, arrow);
+          bodyEl.appendChild(link);
+        }
+
+        if (
+          rawContent &&
+          !isBareUrlContent(rawContent, extractedUrl) &&
+          rawContent !== (item.summary || "").trim()
+        ) {
+          const contentBlock = document.createElement("div");
+          contentBlock.className = "card-content";
+          contentBlock.textContent = rawContent;
+          bodyEl.appendChild(contentBlock);
+        }
+
+        card.appendChild(bodyEl);
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+
+        const select = document.createElement("select");
+        select.className = "cat-select";
+        select.setAttribute("aria-label", `Reassign chamber for ${item.short_title || "relic"}`);
+
+        const optionsList = SELECTABLE_CATEGORIES.includes(catKey)
+          ? SELECTABLE_CATEGORIES
+          : [...SELECTABLE_CATEGORIES, catKey];
+
+        for (const optKey of optionsList) {
+          const option = document.createElement("option");
+          option.value = optKey;
+          option.textContent =
+            (CATEGORY_META[optKey] && CATEGORY_META[optKey].selectLabel) || optKey;
+          option.selected = optKey === catKey;
+          select.appendChild(option);
+        }
+
+        select.addEventListener("change", () => handleCategoryChange(item, select, card));
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.title = "Discard from the archive";
+        deleteBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>Banish</span>`;
+        deleteBtn.addEventListener("click", () => openDeleteModal(item));
+
+        footer.append(select, deleteBtn);
+        card.appendChild(footer);
+
+        if (forBoard) {
+          attachCardDragHandlers(card, item);
+        }
+
+        return card;
+      }
+
+      // ==================== DRAG & DROP (POINTER EVENTS) ====================
+      function isInteractiveTarget(target) {
+        return Boolean(
+          target.closest("button, select, option, a, input, textarea, .card-media")
+        );
+      }
+
+      function attachCardDragHandlers(card, item) {
+        card.addEventListener("pointerdown", (event) => {
+          if (event.button !== 0 && event.pointerType === "mouse") return;
+          if (isInteractiveTarget(event.target)) return;
+
+          // Allow scrolling inside overflowing note content cleanly on mouse/touch.
+          const contentEl = event.target.closest(".card-content");
+          if (contentEl && contentEl.scrollHeight > contentEl.clientHeight + 2) {
+            return;
+          }
+
+          event.stopPropagation();
+
+          const startClientX = event.clientX;
+          const startClientY = event.clientY;
+          const pos = state.positions.get(item.id) || { x: 0, y: 0 };
+          const originX = pos.x;
+          const originY = pos.y;
+          const pointerId = event.pointerId;
+          let moved = false;
+
+          card.style.zIndex = String(++state.topZ);
+
+          const onMove = (moveEvent) => {
+            if (moveEvent.pointerId !== pointerId) return;
+            const dx = moveEvent.clientX - startClientX;
+            const dy = moveEvent.clientY - startClientY;
+
+            if (!moved && Math.hypot(dx, dy) < 4) return;
+            if (!moved) {
+              moved = true;
+              card.classList.add("dragging");
+              try {
+                card.setPointerCapture(pointerId);
+              } catch {
+                // Ignore if capture is unavailable.
+              }
+            }
+
+            const nextX = originX + dx / state.zoom;
+            const nextY = originY + dy / state.zoom;
+            state.positions.set(item.id, { x: nextX, y: nextY });
+            card.style.transform = `translate3d(${nextX}px, ${nextY}px, 0)`;
+            scheduleConnectionsRender();
+          };
+
+          const onEnd = (endEvent) => {
+            if (endEvent.pointerId !== pointerId) return;
+            card.removeEventListener("pointermove", onMove);
+            card.removeEventListener("pointerup", onEnd);
+            card.removeEventListener("pointercancel", onEnd);
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onEnd);
+            window.removeEventListener("pointercancel", onEnd);
+
+            if (moved) {
+              card.classList.remove("dragging");
+              try {
+                card.releasePointerCapture(pointerId);
+              } catch {
+                // Ignore.
+              }
+              const finalPos = state.positions.get(item.id);
+              if (finalPos) {
+                persistCardPosition(item.id, finalPos.x, finalPos.y);
+              }
+            }
+          };
+
+          // Bind on card (captured after threshold) and window (before threshold)
+          card.addEventListener("pointermove", onMove);
+          card.addEventListener("pointerup", onEnd);
+          card.addEventListener("pointercancel", onEnd);
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onEnd);
+          window.addEventListener("pointercancel", onEnd);
+        });
+      }
+
+      // ==================== BOARD PAN & PINCH-ZOOM ====================
+      const activePointers = new Map();
+      let panOrigin = null;
+      let pinchOrigin = null;
+
+      boardViewport.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 && event.pointerType === "mouse") return;
+        if (event.target.closest(".card, .board-hud, .board-overlay-state")) return;
+
+        activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        try {
+          boardViewport.setPointerCapture(event.pointerId);
+        } catch {
+          // Ignore.
+        }
+
+        if (activePointers.size === 1) {
+          panOrigin = {
+            x: event.clientX,
+            y: event.clientY,
+            panX: state.panX,
+            panY: state.panY,
+          };
+          pinchOrigin = null;
+          boardViewport.classList.add("panning");
+        } else if (activePointers.size === 2) {
+          const pts = [...activePointers.values()];
+          const rect = boardViewport.getBoundingClientRect();
+          const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+          const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+          pinchOrigin = {
+            dist: Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
+            zoom: state.zoom,
+            worldX: (midX - state.panX) / state.zoom,
+            worldY: (midY - state.panY) / state.zoom,
+          };
+          panOrigin = null;
+        }
+      });
+
+      boardViewport.addEventListener("pointermove", (event) => {
+        if (!activePointers.has(event.pointerId)) return;
+        activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+        if (activePointers.size === 1 && panOrigin) {
+          state.panX = panOrigin.panX + (event.clientX - panOrigin.x);
+          state.panY = panOrigin.panY + (event.clientY - panOrigin.y);
+          applyCameraTransform();
+        } else if (activePointers.size === 2 && pinchOrigin) {
+          const pts = [...activePointers.values()];
+          const rect = boardViewport.getBoundingClientRect();
+          const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+          const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+          const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          const nextZoom = clamp(pinchOrigin.zoom * (dist / pinchOrigin.dist), MIN_ZOOM, MAX_ZOOM);
+          state.zoom = nextZoom;
+          state.panX = midX - pinchOrigin.worldX * nextZoom;
+          state.panY = midY - pinchOrigin.worldY * nextZoom;
+          applyCameraTransform();
+        }
+      });
+
+      function endViewportPointer(event) {
+        activePointers.delete(event.pointerId);
+        if (activePointers.size === 0) {
+          panOrigin = null;
+          pinchOrigin = null;
+          boardViewport.classList.remove("panning");
+        } else if (activePointers.size === 1) {
+          const remaining = [...activePointers.values()][0];
+          panOrigin = {
+            x: remaining.x,
+            y: remaining.y,
+            panX: state.panX,
+            panY: state.panY,
+          };
+          pinchOrigin = null;
+        }
+      }
+
+      boardViewport.addEventListener("pointerup", endViewportPointer);
+      boardViewport.addEventListener("pointercancel", endViewportPointer);
+
+      boardViewport.addEventListener(
+        "wheel",
+        (event) => {
+          // Allow scrolling inside overflowing card note content blocks.
+          const scrollable = event.target.closest(".card-content");
+          if (scrollable && scrollable.scrollHeight > scrollable.clientHeight + 2) {
+            return;
+          }
+
+          event.preventDefault();
+          const rect = boardViewport.getBoundingClientRect();
+          const cursorX = event.clientX - rect.left;
+          const cursorY = event.clientY - rect.top;
+          const factor = event.deltaY < 0 ? 1.1 : 1 / 1.1;
+          zoomAtViewportPoint(state.zoom * factor, cursorX, cursorY);
+        },
+        { passive: false }
+      );
+
+      boardViewport.addEventListener("dblclick", (event) => {
+        if (event.target.closest(".card, .board-hud, .board-overlay-state")) return;
+        fitViewToItems(isFiltered());
+      });
+
+      // ==================== RENDERING ====================
+      function updateBoardOverlay() {
+        if (state.loading && !state.hasLoadedOnce) {
+          boardOverlayIcon.textContent = "🕯";
+          boardOverlayTitle.textContent = "Summoning the ledger...";
+          boardOverlayDesc.textContent = "My attendants are retrieving your bound relics.";
+          boardOverlayState.classList.add("visible");
+          return;
+        }
+
+        if (!state.allItems.length) {
+          boardOverlayIcon.textContent = "💀";
+          boardOverlayTitle.textContent = "The catacombs lie quiet";
+          boardOverlayDesc.textContent = "Dispatch a note, link, or image to Marie on Telegram, and it shall be bound to this board.";
+          boardOverlayState.classList.add("visible");
+          return;
+        }
+
+        if (isFiltered() && state.matchIds.size === 0) {
+          boardOverlayIcon.textContent = "🔍";
+          boardOverlayTitle.textContent = "No echoes answer your call";
+          boardOverlayDesc.textContent = "Try another phrase (EN/ES) or inspect another chamber.";
+          boardOverlayState.classList.add("visible");
+          return;
+        }
+
+        boardOverlayState.classList.remove("visible");
+      }
+
+      function renderBoard() {
+        ensureAllPositionsAssigned();
+        state.cardElements.clear();
+
+        const filtered = isFiltered();
+        const frag = document.createDocumentFragment();
+
+        for (const item of state.allItems) {
+          const card = buildCard(item, true);
+          const pos = state.positions.get(item.id) || { x: 60, y: 40 };
+          card.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+          if (filtered && !state.matchIds.has(item.id)) {
+            card.classList.add("dimmed");
+          }
+          state.cardElements.set(item.id, card);
+          frag.appendChild(card);
+        }
+
+        boardCards.replaceChildren(frag);
+        updateBoardOverlay();
+        applyCameraTransform();
+
+        if (!state.hasInitialFit && state.allItems.length > 0 && state.viewMode === "board") {
+          state.hasInitialFit = true;
+          window.requestAnimationFrame(() => {
+            fitViewToItems(false);
+            renderConnectionsNow();
+          });
+        } else {
+          window.requestAnimationFrame(renderConnectionsNow);
+        }
+      }
+
+      function renderGrid() {
+        const matched = state.allItems.filter((item) => state.matchIds.has(item.id));
+        if (state.loading && !state.hasLoadedOnce) {
+          const loading = document.createElement("div");
+          loading.className = "empty-state";
+          loading.innerHTML = `<div class="empty-icon">🕯</div><h2>Summoning the ledger...</h2><p>My attendants are retrieving your bound relics.</p>`;
+          itemsGrid.replaceChildren(loading);
+          return;
+        }
+
+        if (!matched.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          const icon = document.createElement("div");
+          icon.className = "empty-icon";
+          const heading = document.createElement("h2");
+          const desc = document.createElement("p");
+
+          if (isFiltered()) {
+            icon.textContent = "🔍";
+            heading.textContent = "No echoes answer your call";
+            desc.textContent = "Try another phrase (English or Spanish) or inspect another chamber.";
+          } else {
+            icon.textContent = "💀";
+            heading.textContent = "The catacombs lie quiet";
+            desc.textContent = "Dispatch a note, link, or image to Marie on Telegram to archive it here.";
+          }
+
+          empty.append(icon, heading, desc);
+          itemsGrid.replaceChildren(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const item of matched) {
+          frag.appendChild(buildCard(item, false));
+        }
+        itemsGrid.replaceChildren(frag);
+      }
+
+      function renderAll() {
+        updateCountLabel();
+        if (state.viewMode === "board") {
+          renderBoard();
+        } else {
+          renderGrid();
+        }
+      }
+
+      function applyMatchDimmingOnly() {
+        updateCountLabel();
+        const filtered = isFiltered();
+        if (state.viewMode === "board") {
+          for (const [id, card] of state.cardElements.entries()) {
+            card.classList.toggle("dimmed", filtered && !state.matchIds.has(id));
+          }
+          updateBoardOverlay();
+          scheduleConnectionsRender();
+        } else {
+          renderGrid();
+        }
+      }
+
+      function setViewMode(mode) {
+        state.viewMode = mode === "grid" ? "grid" : "board";
+        localStorage.setItem(STORAGE_KEY_VIEW, state.viewMode);
+
+        body.classList.toggle("view-board", state.viewMode === "board");
+        body.classList.toggle("view-grid", state.viewMode === "grid");
+
+        viewBoardBtn.classList.toggle("active", state.viewMode === "board");
+        viewBoardBtn.setAttribute("aria-pressed", String(state.viewMode === "board"));
+        viewGridBtn.classList.toggle("active", state.viewMode === "grid");
+        viewGridBtn.setAttribute("aria-pressed", String(state.viewMode === "grid"));
+
+        renderAll();
+      }
+
+      function updateThreadsToggleUI() {
+        toggleThreadsBtn.classList.toggle("active", state.showThreads);
+        toggleThreadsBtn.setAttribute("aria-pressed", String(state.showThreads));
+      }
+
+      // ==================== API CALLS ====================
+      async function fetchItems({ fullReload = true } = {}) {
+        const seq = ++state.requestSeq;
+        if (fullReload) {
+          state.loading = true;
+          refreshBtn.classList.add("spinning");
+        }
+
+        const params = new URLSearchParams();
+        if (state.category) params.set("category", state.category);
+        if (state.query.trim()) params.set("q", state.query.trim());
+        const filteredUrl = params.toString() ? `/api/items?${params.toString()}` : "/api/items";
+
+        try {
+          if (fullReload) {
+            const requests = [fetch("/api/items", { cache: "no-store" })];
+            if (params.toString()) {
+              requests.push(fetch(filteredUrl, { cache: "no-store" }));
+            }
+            const responses = await Promise.all(requests);
+            for (const resp of responses) {
+              if (!resp.ok) throw new Error(`Server error (${resp.status})`);
+            }
+            const allData = await responses[0].json();
+            const matchData = responses[1] ? await responses[1].json() : allData;
+            if (seq !== state.requestSeq) return;
+
+            state.allItems = Array.isArray(allData) ? allData : [];
+            state.matchIds = new Set((Array.isArray(matchData) ? matchData : []).map((x) => x.id));
+            state.hasLoadedOnce = true;
+            state.loading = false;
+            setErrorBanner("");
+            renderAll();
+          } else {
+            const resp = await fetch(filteredUrl, { cache: "no-store" });
+            if (!resp.ok) throw new Error(`Server error (${resp.status})`);
+            const matchData = await resp.json();
+            if (seq !== state.requestSeq) return;
+
+            state.matchIds = new Set((Array.isArray(matchData) ? matchData : []).map((x) => x.id));
+            setErrorBanner("");
+            applyMatchDimmingOnly();
+          }
+        } catch (err) {
+          if (seq !== state.requestSeq) return;
+          state.loading = false;
+          setErrorBanner("The ledger failed to answer. Confirm the server still stirs.");
+          if (state.viewMode === "board") updateBoardOverlay();
+          console.error(err);
+        } finally {
+          if (seq === state.requestSeq) {
+            refreshBtn.classList.remove("spinning");
+          }
+        }
+      }
+
+      async function persistCardPosition(itemId, x, y) {
+        const roundedX = Math.round(x * 10) / 10;
+        const roundedY = Math.round(y * 10) / 10;
+
+        try {
+          const response = await fetch(`/api/items/${encodeURIComponent(itemId)}/position`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pos_x: roundedX, pos_y: roundedY }),
+          });
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            throw new Error(errData.detail || `HTTP ${response.status}`);
+          }
+          const updated = await response.json();
+          state.allItems = state.allItems.map((it) => (it.id === itemId ? updated : it));
+          flashSaveIndicator("Pinned");
+        } catch (err) {
+          showToast(`Could not pin coordinates: ${err.message}`, true);
+        }
+      }
+
+      async function handleAutoArrange() {
+        if (!state.allItems.length) return;
+
+        const layout = computeOrderedLayout(state.allItems);
+        const batch = [];
+
+        for (const item of state.allItems) {
+          const pos = layout.get(item.id);
+          if (!pos) continue;
+          state.positions.set(item.id, pos);
+          const cardEl = state.cardElements.get(item.id);
+          if (cardEl) {
+            cardEl.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s, box-shadow 0.16s, opacity 0.22s";
+            cardEl.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+            window.setTimeout(() => {
+              cardEl.style.transition = "";
+            }, 400);
+          }
+          batch.push({ id: item.id, pos_x: pos.x, pos_y: pos.y });
+        }
+
+        window.setTimeout(() => {
+          fitViewToItems(false);
+          renderConnectionsNow();
+        }, 60);
+        window.setTimeout(renderConnectionsNow, 420);
+
+        try {
+          const response = await fetch("/api/items/positions", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ positions: batch }),
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          for (const entry of batch) {
+            const target = state.allItems.find((x) => x.id === entry.id);
+            if (target) {
+              target.pos_x = entry.pos_x;
+              target.pos_y = entry.pos_y;
+            }
+          }
+          showToast("Board brought to order.");
+        } catch (err) {
+          showToast(`Could not seal arranged layout: ${err.message}`, true);
+        }
+      }
+
+      async function handleCategoryChange(item, selectEl, cardEl) {
+        const previousCategory = item.category;
+        const newCategory = selectEl.value;
+        if (newCategory === previousCategory) return;
+
+        cardEl.classList.add("updating");
+        try {
+          const response = await fetch(`/api/items/${encodeURIComponent(item.id)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ category: newCategory }),
+          });
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            throw new Error(errData.detail || `HTTP ${response.status}`);
+          }
+
+          const updated = await response.json();
+          state.allItems = state.allItems.map((x) => (x.id === item.id ? updated : x));
+
+          if (state.category) {
+            if (updated.category !== state.category) {
+              state.matchIds.delete(item.id);
+            } else if (!state.query.trim()) {
+              state.matchIds.add(item.id);
+            }
+          }
+
+          const label =
+            (CATEGORY_META[updated.category] && CATEGORY_META[updated.category].shortLabel) ||
+            updated.category;
+          showToast(`Reassigned to ${label}.`);
+          renderAll();
+        } catch (err) {
+          selectEl.value = previousCategory;
+          cardEl.classList.remove("updating");
+          showToast(`The chamber resisted reassignment: ${err.message}`, true);
+        }
+      }
+
+      async function confirmDeleteItem() {
+        const itemId = state.pendingDeleteId;
+        if (itemId === null) return;
+
+        confirmDeleteBtn.disabled = true;
+        try {
+          const response = await fetch(`/api/items/${encodeURIComponent(itemId)}`, {
+            method: "DELETE",
+          });
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            throw new Error(errData.detail || `HTTP ${response.status}`);
+          }
+
+          state.allItems = state.allItems.filter((item) => item.id !== itemId);
+          state.matchIds.delete(itemId);
+          state.positions.delete(itemId);
+          state.cardElements.delete(itemId);
+          closeDeleteModal();
+          renderAll();
+          showToast("Banished from the archive.");
+        } catch (err) {
+          closeDeleteModal();
+          showToast(`Could not banish relic: ${err.message}`, true);
+        } finally {
+          confirmDeleteBtn.disabled = false;
+        }
+      }
+
+      // ==================== EVENTS ====================
+      viewBoardBtn.addEventListener("click", () => setViewMode("board"));
+      viewGridBtn.addEventListener("click", () => setViewMode("grid"));
+
+      categoryTabs.addEventListener("click", (event) => {
+        const btn = event.target.closest(".tab-btn");
+        if (!btn) return;
+        const selected = btn.dataset.category || "";
+        if (selected === state.category) return;
+
+        state.category = selected;
+        for (const tab of categoryTabs.querySelectorAll(".tab-btn")) {
+          tab.classList.toggle("active", tab === btn);
+        }
+        fetchItems({ fullReload: false });
+      });
+
+      searchInput.addEventListener("input", () => {
+        const val = searchInput.value;
+        state.query = val;
+        clearSearchBtn.classList.toggle("visible", val.length > 0);
+        window.clearTimeout(state.searchTimer);
+        state.searchTimer = window.setTimeout(() => fetchItems({ fullReload: false }), 180);
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        state.query = "";
+        clearSearchBtn.classList.remove("visible");
+        searchInput.focus();
+        fetchItems({ fullReload: false });
+      });
+
+      refreshBtn.addEventListener("click", () => {
+        fetchItems({ fullReload: true });
+        loadMarieQuote();
+      });
+
+      marieQuoteEl.addEventListener("click", loadMarieQuote);
+
+      zoomInBtn.addEventListener("click", () => {
+        zoomAtViewportPoint(state.zoom * 1.18, boardViewport.clientWidth / 2, boardViewport.clientHeight / 2);
+      });
+      zoomOutBtn.addEventListener("click", () => {
+        zoomAtViewportPoint(state.zoom / 1.18, boardViewport.clientWidth / 2, boardViewport.clientHeight / 2);
+      });
+      zoomResetBtn.addEventListener("click", () => {
+        zoomAtViewportPoint(1, boardViewport.clientWidth / 2, boardViewport.clientHeight / 2);
+      });
+      fitViewBtn.addEventListener("click", () => fitViewToItems(isFiltered()));
+      autoArrangeBtn.addEventListener("click", handleAutoArrange);
+      toggleThreadsBtn.addEventListener("click", () => {
+        state.showThreads = !state.showThreads;
+        localStorage.setItem(STORAGE_KEY_THREADS, state.showThreads ? "1" : "0");
+        updateThreadsToggleUI();
+        renderConnectionsNow();
+      });
+
+      closeImageModalBtn.addEventListener("click", closeImageModal);
+      imageModal.addEventListener("click", (event) => {
+        if (event.target === imageModal) closeImageModal();
+      });
+
+      cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+      confirmDeleteBtn.addEventListener("click", confirmDeleteItem);
+      confirmModal.addEventListener("click", (event) => {
+        if (event.target === confirmModal) closeDeleteModal();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          if (imageModal.classList.contains("open")) closeImageModal();
+          if (confirmModal.classList.contains("open")) closeDeleteModal();
+          return;
+        }
+        const inInput = event.target.closest("input, textarea, select");
+        if (!inInput && state.viewMode === "board" && (event.key === "0" || event.key === "r" || event.key === "R")) {
+          fitViewToItems(isFiltered());
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (state.viewMode === "board") {
+          scheduleConnectionsRender();
+        }
+      });
+
+      // Initialize
+      updateThreadsToggleUI();
+      setViewMode(state.viewMode);
+      loadMarieQuote();
+      fetchItems({ fullReload: true });
+    })();
+  </script>
+</body>
+</html>

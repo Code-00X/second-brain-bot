@@ -1,0 +1,22 @@
+# Environment variables
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Databases & persistent data
+*.db
+*.db-wal
+*.db-shm
+data/
+backups/
+
+# Logs & OS
+*.log
+logs/
+.DS_Store

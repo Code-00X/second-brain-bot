@@ -1,0 +1,17 @@
+[Unit]
+Description=FastAPI Web Interface - Marie's Archive (Smart Inbox)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=YOUR_USER
+WorkingDirectory=/path/to/Marie
+EnvironmentFile=-/path/to/Marie/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/path/to/Marie/.venv/bin/uvicorn web:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
